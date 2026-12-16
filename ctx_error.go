@@ -49,6 +49,17 @@ type CtxError struct {
 	ErrorI       error
 }
 
+// Unwrap returns the underlying errors in trace order, skipping context-only entries.
+func (cet CtxErrorTrace) Unwrap() []error {
+	var causes []error
+	for _, entry := range cet.Trace {
+		if entry.ErrorI != nil {
+			causes = append(causes, entry.ErrorI)
+		}
+	}
+	return causes
+}
+
 func (cet CtxErrorTrace) ErrorKind() string {
 	if cet.kind != nil {
 		return *cet.kind
